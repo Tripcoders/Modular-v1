@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MODULAR_CPT | RAW PULSE</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#ccff00",
+                        "background-light": "#f8f8f5",
+                        "background-dark": "#0f0f0f",
+                        "brutal-gray": "#1a1a1a",
+                        "brutal-border": "#333333"
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #0f0f0f;
+            overflow-x: hidden;
+        }
+
+        .noise-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.05;
+            z-index: 9999;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        .outline-text {
+            -webkit-text-stroke: 1px rgba(204, 255, 0, 0.4);
+            color: transparent;
+            transition: all 0.3s ease;
+        }
+
+        .outline-text:hover {
+            -webkit-text-stroke: 1px #ccff00;
+            color: #ccff00;
+        }
+
+        .ticker-wrap {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .ticker {
+            display: inline-block;
+            animation: ticker 20s linear infinite;
+        }
+
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .vertical-text {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+        }
+
+        .liquid-hover img {
+            filter: grayscale(100%) contrast(120%);
+            transition: filter 0.5s ease;
+        }
+
+        .liquid-hover:hover img {
+            filter: grayscale(0%) contrast(100%);
+        }
+
+        .room-section:hover .room-fill {
+            color: #ccff00;
+            -webkit-text-stroke: 0px;
+        }
+        
+        .grid-pattern {
+            background-image: radial-gradient(circle, #333 1px, transparent 1px);
+            background-size: 30px 30px;
+        }
+
+        /* Event Card Hover */
+        .event-card {
+            transition: all 0.4s ease;
+        }
+        .event-card:hover {
+            background-color: #1a1a1a;
+        }
+        .event-card:hover .event-date {
+            color: #ccff00;
+        }
+
+        /* Artist Card */
+        .artist-card:hover .artist-overlay {
+            opacity: 1;
+        }
+        .artist-card:hover .artist-name {
+            transform: translateY(0);
+        }
+        .artist-overlay {
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+        .artist-name {
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+        }
+
+        /* Sound Wave Animation */
+        @keyframes soundwave {
+            0%, 100% { height: 20%; }
+            50% { height: 100%; }
+        }
+        .sound-bar {
+            animation: soundwave 1.2s ease-in-out infinite;
+        }
+        .sound-bar:nth-child(2) { animation-delay: 0.1s; }
+        .sound-bar:nth-child(3) { animation-delay: 0.2s; }
+        .sound-bar:nth-child(4) { animation-delay: 0.3s; }
+        .sound-bar:nth-child(5) { animation-delay: 0.4s; }
+        .sound-bar:nth-child(6) { animation-delay: 0.5s; }
+        .sound-bar:nth-child(7) { animation-delay: 0.6s; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0f0f;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ccff00;
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+        }
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        .glitch::before {
+            animation: glitch-1 2s infinite;
+            color: #ff00ff;
+            z-index: -1;
+        }
+        .glitch::after {
+            animation: glitch-2 2s infinite;
+            color: #00ffff;
+            z-index: -2;
+        }
+        @keyframes glitch-1 {
+            0%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); }
+            20% { clip-path: inset(20% 0 60% 0); transform: translate(-2px, 2px); }
+            40% { clip-path: inset(40% 0 40% 0); transform: translate(2px, -2px); }
+            60% { clip-path: inset(60% 0 20% 0); transform: translate(-2px, 0); }
+            80% { clip-path: inset(80% 0 0% 0); transform: translate(2px, 2px); }
+        }
+        @keyframes glitch-2 {
+            0%, 100% { clip-path: inset(0 0 0 0); transform: translate(0); }
+            20% { clip-path: inset(60% 0 20% 0); transform: translate(2px, -2px); }
+            40% { clip-path: inset(40% 0 40% 0); transform: translate(-2px, 2px); }
+            60% { clip-path: inset(20% 0 60% 0); transform: translate(2px, 0); }
+            80% { clip-path: inset(0% 0 80% 0); transform: translate(-2px, -2px); }
+        }
+    </style>
+</head>
+<body class="font-display text-white selection:bg-primary selection:text-black">
+<div class="noise-overlay"></div>
+<!-- NAVIGATION -->
+<nav class="fixed top-0 left-0 w-full z-50 border-b border-brutal-border bg-background-dark/80 backdrop-blur-md">
+<div class="flex justify-between items-center h-20 px-6 lg:px-12">
+<div class="flex items-center gap-4">
+<div class="text-3xl font-bold tracking-tighter">
+                    M<span class="text-primary">O</span>D<span class="opacity-40">_</span>L<span class="text-primary">A</span>R
+                </div>
+<div class="hidden md:block text-[10px] font-mono border border-brutal-border px-2 py-1 uppercase tracking-widest text-zinc-500">
+                    CPT_VR.24.1
+                </div>
+</div>
+<div class="hidden md:flex items-center gap-12 font-medium uppercase text-xs tracking-[0.2em]">
+<a class="hover:text-primary transition-colors" href="#calendar">Calendar</a>
+<a class="hover:text-primary transition-colors" href="#rooms">The Lab</a>
+<a class="hover:text-primary transition-colors" href="#artists">Residents</a>
+<a class="hover:text-primary transition-colors" href="#archive">Archive</a>
+<a class="hover:text-primary transition-colors" href="#contact">Contact</a>
+</div>
+<button class="bg-primary text-black px-8 py-3 font-bold text-sm tracking-widest hover:bg-white transition-colors uppercase">
+                Book_
+            </button>
+</div>
+</nav>
+<!-- HERO SECTION -->
+<header class="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden">
+<!-- Background Visual Placeholder -->
+<div class="absolute inset-0 z-0">
+<img class="w-full h-full object-cover opacity-30 grayscale contrast-125" data-alt="Dark grainy club interior with flashing neon lights" src="https://images.unsplash.com/photo-1571266028243-3716f02d2d2e?w=1920"/>
+<div class="absolute inset-0 bg-gradient-to-t from-background-dark via-transparent to-background-dark"></div>
+</div>
+<div class="relative z-10 text-center px-4">
+<div class="mb-6 inline-block border border-primary/30 px-4 py-2">
+<span class="text-primary font-mono text-xs tracking-[0.5em]">EST. 2017 • CAPE TOWN</span>
+</div>
+<h1 class="text-7xl md:text-[12rem] lg:text-[16rem] font-bold leading-none tracking-tighter outline-text mb-6 glitch" data-text="RAW PULSE">
+                RAW PULSE
+            </h1>
+<div class="flex flex-wrap justify-center gap-4 text-sm md:text-base uppercase tracking-widest font-mono text-primary/80">
+<span>[ Techno ]</span>
+<span class="opacity-20">//</span>
+<span>[ Industrial ]</span>
+<span class="opacity-20">//</span>
+<span>[ Culture ]</span>
+</div>
+</div>
+<!-- Scrolling Ticker -->
+<div class="absolute bottom-0 left-0 w-full border-y border-brutal-border py-4 bg-background-dark">
+<div class="ticker-wrap">
+<div class="ticker uppercase font-bold text-2xl tracking-widest">
+<span>Industrial Soul • Cape Town Underground • Every Friday Night • Modular Main • Maroon Room • Mama Africa • Live Streams Available • </span>
+<span>Industrial Soul • Cape Town Underground • Every Friday Night • Modular Main • Maroon Room • Mama Africa • Live Streams Available • </span>
+</div>
+</div>
+</div>
+</header>
+<!-- UPCOMING EVENTS / CALENDAR SECTION -->
+<section class="py-24 px-6 lg:px-12 bg-black border-b border-brutal-border" id="calendar">
+<div class="max-w-7xl mx-auto">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6">
+<div>
+<span class="text-primary font-mono text-xs uppercase tracking-widest block mb-4">// Schedule</span>
+<h2 class="text-5xl md:text-7xl font-bold uppercase tracking-tighter">Upcoming<br/>Events_</h2>
+</div>
+<div class="flex gap-4">
+<button class="px-6 py-3 border border-primary text-primary font-mono text-xs uppercase tracking-widest hover:bg-primary hover:text-black transition-all">This Week</button>
+<button class="px-6 py-3 border border-brutal-border text-zinc-500 font-mono text-xs uppercase tracking-widest hover:border-primary hover:text-primary transition-all">This Month</button>
+<button class="px-6 py-3 border border-brutal-border text-zinc-500 font-mono text-xs uppercase tracking-widest hover:border-primary hover:text-primary transition-all">All Events</button>
+</div>
+</div>
+<!-- Event List -->
+<div class="space-y-0 border-t border-brutal-border">
+<!-- Event 1 -->
+<div class="event-card border-b border-brutal-border py-8 px-6 cursor-pointer group">
+<div class="grid grid-cols-12 gap-4 items-center">
+<div class="col-span-12 md:col-span-2">
+<div class="event-date text-4xl md:text-5xl font-bold transition-colors">FEB 14</div>
+<div class="text-zinc-500 font-mono text-xs uppercase tracking-widest mt-1">Friday / 22:00</div>
+</div>
+<div class="col-span-12 md:col-span-6">
+<h3 class="text-2xl md:text-3xl font-bold uppercase tracking-tight group-hover:text-primary transition-colors">Valentine's Industrial Massacre</h3>
+<div class="flex gap-4 mt-2 text-xs font-mono text-zinc-500 uppercase">
+<span>Modular Main + Maroon Room</span>
+<span class="text-primary">•</span>
+<span>18+ Event</span>
+</div>
+</div>
+<div class="col-span-8 md:col-span-3">
+<div class="text-xs font-mono text-zinc-600 mb-2">LINEUP</div>
+<div class="text-sm font-medium">
+                            Nastia • Dax J • Kobosil • Nico Moreno
+                        </div>
+</div>
+<div class="col-span-4 md:col-span-1 text-right">
+<button class="w-12 h-12 border border-brutal-border flex items-center justify-center group-hover:bg-primary group-hover:text-black group-hover:border-primary transition-all">
+<span class="material-icons">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Event 2 -->
+<div class="event-card border-b border-brutal-border py-8 px-6 cursor-pointer group">
+<div class="grid grid-cols-12 gap-4 items-center">
+<div class="col-span-12 md:col-span-2">
+<div class="event-date text-4xl md:text-5xl font-bold transition-colors">FEB 21</div>
+<div class="text-zinc-500 font-mono text-xs uppercase tracking-widest mt-1">Friday / 22:00</div>
+</div>
+<div class="col-span-12 md:col-span-6">
+<h3 class="text-2xl md:text-3xl font-bold uppercase tracking-tight group-hover:text-primary transition-colors">Berlin Underground Takeover</h3>
+<div class="flex gap-4 mt-2 text-xs font-mono text-zinc-500 uppercase">
+<span>All Rooms Open</span>
+<span class="text-primary">•</span>
+<span>18+ Event</span>
+</div>
+</div>
+<div class="col-span-8 md:col-span-3">
+<div class="text-xs font-mono text-zinc-600 mb-2">LINEUP</div>
+<div class="text-sm font-medium">
+                            Ben Klock • Marcel Dettmann • VTSS
+                        </div>
+</div>
+<div class="col-span-4 md:col-span-1 text-right">
+<button class="w-12 h-12 border border-brutal-border flex items-center justify-center group-hover:bg-primary group-hover:text-black group-hover:border-primary transition-all">
+<span class="material-icons">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Event 3 -->
+<div class="event-card border-b border-brutal-border py-8 px-6 cursor-pointer group">
+<div class="grid grid-cols-12 gap-4 items-center">
+<div class="col-span-12 md:col-span-2">
+<div class="event-date text-4xl md:text-5xl font-bold transition-colors">FEB 28</div>
+<div class="text-zinc-500 font-mono text-xs uppercase tracking-widest mt-1">Friday / 22:00</div>
+</div>
+<div class="col-span-12 md:col-span-6">
+<h3 class="text-2xl md:text-3xl font-bold uppercase tracking-tight group-hover:text-primary transition-colors">African Techno Alliance</h3>
+<div class="flex gap-4 mt-2 text-xs font-mono text-zinc-500 uppercase">
+<span>Mama Africa Stage</span>
+<span class="text-primary">•</span>
+<span>All Ages</span>
+</div>
+</div>
+<div class="col-span-8 md:col-span-3">
+<div class="text-xs font-mono text-zinc-600 mb-2">LINEUP</div>
+<div class="text-sm font-medium">
+                            Black Coffee • Desiree • Thakzin • Da Capo
+                        </div>
+</div>
+<div class="col-span-4 md:col-span-1 text-right">
+<button class="w-12 h-12 border border-brutal-border flex items-center justify-center group-hover:bg-primary group-hover:text-black group-hover:border-primary transition-all">
+<span class="material-icons">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Event 4 - SOLD OUT -->
+<div class="event-card border-b border-brutal-border py-8 px-6 cursor-pointer group opacity-50">
+<div class="grid grid-cols-12 gap-4 items-center">
+<div class="col-span-12 md:col-span-2">
+<div class="event-date text-4xl md:text-5xl font-bold transition-colors line-through">MAR 07</div>
+<div class="text-zinc-500 font-mono text-xs uppercase tracking-widest mt-1">Friday / 22:00</div>
+</div>
+<div class="col-span-12 md:col-span-6">
+<h3 class="text-2xl md:text-3xl font-bold uppercase tracking-tight line-through">Aphex Twin [Secret Set]</h3>
+<div class="flex gap-4 mt-2 text-xs font-mono text-primary uppercase">
+<span>SOLD OUT</span>
+<span>•</span>
+<span>Waitlist Available</span>
+</div>
+</div>
+<div class="col-span-8 md:col-span-3">
+<div class="text-xs font-mono text-zinc-600 mb-2">LINEUP</div>
+<div class="text-sm font-medium">
+                            [REDACTED] • [REDACTED]
+                        </div>
+</div>
+<div class="col-span-4 md:col-span-1 text-right">
+<button class="w-12 h-12 border border-brutal-border flex items-center justify-center cursor-not-allowed">
+<span class="material-icons">lock</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- THE ROOMS -->
+<section class="py-24 px-6 lg:px-12 grid-pattern" id="rooms">
+<div class="max-w-7xl mx-auto mb-16">
+<span class="text-primary font-mono text-xs uppercase tracking-widest block mb-4">// Spaces</span>
+<h2 class="text-5xl md:text-7xl font-bold uppercase tracking-tighter">The Venue_<br/>Three Realities</h2>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-0 border border-brutal-border">
+<!-- MODULAR MAIN -->
+<div class="room-section group relative border-b lg:border-b-0 lg:border-r border-brutal-border overflow-hidden h-[600px] cursor-pointer">
+<div class="absolute inset-0 opacity-40 group-hover:opacity-80 transition-opacity duration-500">
+<img class="w-full h-full object-cover grayscale" data-alt="Large industrial dance floor with smoke and lasers" src="https://images.unsplash.com/photo-1574391884720-bbc3740c59d1?w=800"/>
+</div>
+<div class="relative h-full flex flex-col justify-end p-8 z-10">
+<div class="mb-4 text-primary font-mono text-xs">[ 001 ]</div>
+<h2 class="room-fill text-6xl font-bold uppercase tracking-tighter outline-text leading-none transition-all">Modular<br/>Main</h2>
+<div class="mt-6 space-y-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+<p class="text-sm text-zinc-400 max-w-xs">
+                            The core pulse of the venue. High-fidelity audio, raw concrete, and pure sonic immersion.
+                        </p>
+<div class="flex gap-4 text-[10px] font-mono text-zinc-500 uppercase">
+<span>Capacity: 800</span>
+<span>Funktion-One</span>
+</div>
+</div>
+</div>
+</div>
+<!-- MAMA AFRICA -->
+<div class="room-section group relative border-b lg:border-b-0 lg:border-r border-brutal-border overflow-hidden h-[600px] cursor-pointer">
+<div class="absolute inset-0 opacity-40 group-hover:opacity-80 transition-opacity duration-500">
+<img class="w-full h-full object-cover grayscale" data-alt="Vibrant energetic crowd in a dark club setting" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800"/>
+</div>
+<div class="relative h-full flex flex-col justify-end p-8 z-10">
+<div class="mb-4 text-primary font-mono text-xs">[ 002 ]</div>
+<h2 class="room-fill text-6xl font-bold uppercase tracking-tighter outline-text leading-none transition-all">Mama<br/>Africa</h2>
+<div class="mt-6 space-y-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+<p class="text-sm text-zinc-400 max-w-xs">
+                            Soulful rhythms and melodic techno. A celebration of African electronic heritage.
+                        </p>
+<div class="flex gap-4 text-[10px] font-mono text-zinc-500 uppercase">
+<span>Capacity: 400</span>
+<span>D&amp;B Audiotechnik</span>
+</div>
+</div>
+</div>
+</div>
+<!-- MAROON ROOM -->
+<div class="room-section group relative overflow-hidden h-[600px] cursor-pointer">
+<div class="absolute inset-0 opacity-40 group-hover:opacity-80 transition-opacity duration-500">
+<img class="w-full h-full object-cover grayscale" data-alt="Intimate dark room with subtle red lighting" src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=800"/>
+</div>
+<div class="relative h-full flex flex-col justify-end p-8 z-10">
+<div class="mb-4 text-primary font-mono text-xs">[ 003 ]</div>
+<h2 class="room-fill text-6xl font-bold uppercase tracking-tighter outline-text leading-none transition-all">Maroon<br/>Room</h2>
+<div class="mt-6 space-y-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+<p class="text-sm text-zinc-400 max-w-xs">
+                            Intimate, dark, and deep. The experimental heart where the tempo drops and the mood shifts.
+                        </p>
+<div class="flex gap-4 text-[10px] font-mono text-zinc-500 uppercase">
+<span>Capacity: 150</span>
+<span>Void Acoustics</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- RESIDENT ARTISTS -->
+<section class="py-24 px-6 lg:px-12 bg-zinc-950 border-b border-brutal-border" id="artists">
+<div class="max-w-7xl mx-auto">
+<div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-16 gap-6">
+<div>
+<span class="text-primary font-mono text-xs uppercase tracking-widest block mb-4">// Collective</span>
+<h2 class="text-5xl md:text-7xl font-bold uppercase tracking-tighter">Resident<br/>Artists_</h2>
+</div>
+<div class="text-zinc-500 font-mono text-xs uppercase tracking-[0.3em] text-right">
+                    Core Residents<br/>
+                    Since 2017
+                </div>
+</div>
+<!-- Artists Grid -->
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+<!-- Artist 1 -->
+<div class="artist-card group relative aspect-[3/4] border border-brutal-border overflow-hidden cursor-pointer">
+<img class="w-full h-full object-cover grayscale" src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=400"/>
+<div class="artist-overlay absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent flex flex-col justify-end p-4">
+<div class="artist-name">
+<h4 class="text-lg font-bold uppercase tracking-tight text-primary">Marcus V</h4>
+<p class="text-[10px] font-mono text-zinc-400 uppercase">Techno / Industrial</p>
+</div>
+</div>
+</div>
+<!-- Artist 2 -->
+<div class="artist-card group relative aspect-[3/4] border border-brutal-border overflow-hidden cursor-pointer">
+<img class="w-full h-full object-cover grayscale" src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400"/>
+<div class="artist-overlay absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent flex flex-col justify-end p-4">
+<div class="artist-name">
+<h4 class="text-lg font-bold uppercase tracking-tight text-primary">DJ Zara K</h4>
+<p class="text-[10px] font-mono text-zinc-400 uppercase">Hard Techno</p>
+</div>
+</div>
+</div>
+<!-- Artist 3 -->
+<div class="artist-card group relative aspect-[3/4] border border-brutal-border overflow-hidden cursor-pointer">
+<img class="w-full h-full object-cover grayscale" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400"/>
+<div class="artist-overlay absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent flex flex-col justify-end p-4">
+<div class="artist-name">
+<h4 class="text-lg font-bold uppercase tracking-tight text-primary">System_32</h4>
+<p class="text-[10px] font-mono text-zinc-400 uppercase">Experimental</p>
+</div>
+</div>
+</div>
+<!-- Artist 4 -->
+<div class="artist-card group relative aspect-[3/4] border border-brutal-border overflow-hidden cursor-pointer">
+<img class="w-full h-full object-cover grayscale" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=400"/>
+<div class="artist-overlay absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent flex flex-col justify-end p-4">
+<div class="artist-name">
+<h4 class="text-lg font-bold uppercase tracking-tight text-primary">Nia Soul</h4>
+<p class="text-[10px] font-mono text-zinc-400 uppercase">Afro Tech</p>
+</div>
+</div>
+</div>
+<!-- Artist 5 -->
+<div class="artist-card group relative aspect-[3/4] border border-brutal-border overflow-hidden cursor-pointer">
+<img class="w-full h-full object-cover grayscale" src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400"/>
+<div class="artist-overlay absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent flex flex-col justify-end p-4">
+<div class="artist-name">
+<h4 class="text-lg font-bold uppercase tracking-tight text-primary">The Void</h4>
+<p class="text-[10px] font-mono text-zinc-400 uppercase">Dark Techno</p>
+</div>
+</div>
+</div>
+<!-- View All -->
+<div class="group relative aspect-[3/4] border border-brutal-border overflow-hidden cursor-pointer flex items-center justify-center hover:border-primary transition-all">
+<div class="text-center">
+<div class="w-16 h-16 mx-auto border border-brutal-border flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-black group-hover:border-primary transition-all">
+<span class="material-icons text-2xl">add</span>
+</div>
+<span class="text-[10px] font-mono uppercase tracking-widest group-hover:text-primary transition-colors">View All<br/>Artists</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- SOUND SYSTEM SPECIFICATIONS -->
+<section class="py-24 px-6 lg:px-12 bg-black">
+<div class="max-w-7xl mx-auto">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+<div>
+<span class="text-primary font-mono text-xs uppercase tracking-widest block mb-4">// Technical</span>
+<h2 class="text-5xl md:text-7xl font-bold uppercase tracking-tighter mb-8">Sound<br/>System_</h2>
+<p class="text-zinc-400 text-sm leading-relaxed max-w-md mb-8">
+                        Our Funktion-One Evolution 7 system represents the pinnacle of dancefloor audio. 
+                        Engineered for clarity, precision, and physical impact. Feel the sound as much as you hear it.
+                    </p>
+<!-- Specs Grid -->
+<div class="grid grid-cols-2 gap-6">
+<div class="border-l-2 border-primary pl-4">
+<div class="text-3xl font-bold text-white">40,000</div>
+<div class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">Watts RMS</div>
+</div>
+<div class="border-l-2 border-brutal-border pl-4">
+<div class="text-3xl font-bold text-white">18Hz</div>
+<div class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">Sub Extension</div>
+</div>
+<div class="border-l-2 border-brutal-border pl-4">
+<div class="text-3xl font-bold text-white">118dB</div>
+<div class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">SPL Capability</div>
+</div>
+<div class="border-l-2 border-brutal-border pl-4">
+<div class="text-3xl font-bold text-white">4-Way</div>
+<div class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">Active System</div>
+</div>
+</div>
+</div>
+<!-- Visualizer -->
+<div class="relative">
+<div class="border border-brutal-border p-8 bg-zinc-950">
+<div class="flex items-end justify-center gap-2 h-48 mb-6">
+<div class="sound-bar w-4 bg-primary/80 rounded-t"></div>
+<div class="sound-bar w-4 bg-primary/60 rounded-t"></div>
+<div class="sound-bar w-4 bg-primary/40 rounded-t"></div>
+<div class="sound-bar w-4 bg-primary/100 rounded-t"></div>
+<div class="sound-bar w-4 bg-primary/70 rounded-t"></div>
+<div class="sound-bar w-4 bg-primary/50 rounded-t"></div>
+<div class="sound-bar w-4 bg-primary/90 rounded-t"></div>
+</div>
+<div class="flex justify-between items-center border-t border-brutal-border pt-4">
+<div class="text-[10px] font-mono text-zinc-500 uppercase tracking-widest">Audio Engine Status</div>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="text-[10px] font-mono text-primary uppercase">OPTIMAL</span>
+</div>
+</div>
+</div>
+<!-- Floating Elements -->
+<div class="absolute -top-4 -right-4 w-24 h-24 border border-brutal-border bg-black flex items-center justify-center">
+<span class="material-icons text-4xl text-zinc-700">graphic_eq</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- BUILD YOUR LOADOUT -->
+<section class="py-24 px-6 lg:px-12 bg-zinc-950">
+<div class="max-w-7xl mx-auto">
+<div class="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+<div>
+<span class="text-primary font-mono text-xs uppercase tracking-widest block mb-4">// Interactive System</span>
+<h3 class="text-5xl md:text-7xl font-bold uppercase tracking-tighter">Build Your<br/>Loadout_</h3>
+</div>
+<div class="text-zinc-500 font-mono text-xs uppercase tracking-[0.3em] text-right">
+                    Experience_Selection_v2.0<br/>
+                    Status: Online
+                </div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+<!-- Grid Selection Buttons -->
+<button class="aspect-square border border-brutal-border flex flex-col items-center justify-center gap-4 hover:border-primary group transition-all">
+<div class="w-12 h-12 border border-brutal-border flex items-center justify-center group-hover:bg-primary group-hover:text-black">
+<span class="material-icons">bolt</span>
+</div>
+<span class="text-[10px] font-mono uppercase tracking-widest">Power_Up</span>
+</button>
+<button class="aspect-square border border-primary bg-primary text-black flex flex-col items-center justify-center gap-4">
+<div class="w-12 h-12 border border-black/20 flex items-center justify-center">
+<span class="material-icons">eco</span>
+</div>
+<span class="text-[10px] font-mono uppercase tracking-widest">Pure_Matcha</span>
+</button>
+<button class="aspect-square border border-brutal-border flex flex-col items-center justify-center gap-4 hover:border-primary group transition-all">
+<div class="w-12 h-12 border border-brutal-border flex items-center justify-center group-hover:bg-primary group-hover:text-black">
+<span class="material-icons">icecream</span>
+</div>
+<span class="text-[10px] font-mono uppercase tracking-widest">Cold_Press</span>
+</button>
+<button class="aspect-square border border-brutal-border flex flex-col items-center justify-center gap-4 hover:border-primary group transition-all">
+<div class="w-12 h-12 border border-brutal-border flex items-center justify-center group-hover:bg-primary group-hover:text-black">
+<span class="material-icons">science</span>
+</div>
+<span class="text-[10px] font-mono uppercase tracking-widest">Focus_Blend</span>
+</button>
+<button class="aspect-square border border-brutal-border flex flex-col items-center justify-center gap-4 hover:border-primary group transition-all">
+<div class="w-12 h-12 border border-brutal-border flex items-center justify-center group-hover:bg-primary group-hover:text-black">
+<span class="material-icons">water_drop</span>
+</div>
+<span class="text-[10px] font-mono uppercase tracking-widest">Hydration</span>
+</button>
+<button class="aspect-square border border-brutal-border flex flex-col items-center justify-center gap-4 hover:border-primary group transition-all">
+<div class="w-12 h-12 border border-brutal-border flex items-center justify-center group-hover:bg-primary group-hover:text-black">
+<span class="material-icons">nights_stay</span>
+</div>
+<span class="text-[10px] font-mono uppercase tracking-widest">Night_Mode</span>
+</button>
+<button class="aspect-square border border-brutal-border flex flex-col items-center justify-center gap-4 hover:border-primary group transition-all">
+<div class="w-12 h-12 border border-brutal-border flex items-center justify-center group-hover:bg-primary group-hover:text-black">
+<span class="material-icons">layers</span>
+</div>
+<span class="text-[10px] font-mono uppercase tracking-widest">System_Stack</span>
+</button>
+<div class="aspect-square border border-brutal-border p-6 flex flex-col justify-between bg-zinc-900">
+<div class="text-[10px] font-mono text-zinc-600">SUMMARY</div>
+<div class="text-3xl font-bold">R120.00</div>
+<button class="w-full bg-white text-black py-3 text-[10px] font-bold uppercase tracking-widest hover:bg-primary transition-colors">
+                        Add_To_Cart
+                    </button>
+</div>
+</div>
+</div>
+</section>
+<!-- VISITOR INFO -->
+<section class="py-24 px-6 lg:px-12 bg-black border-y border-brutal-border">
+<div class="max-w-7xl mx-auto">
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+<div>
+<span class="text-primary font-mono text-xs uppercase tracking-widest block mb-4">// Info</span>
+<h2 class="text-5xl md:text-6xl font-bold uppercase tracking-tighter mb-8">Visitor<br/>Information_</h2>
+<div class="space-y-6">
+<div class="flex gap-4 items-start">
+<div class="w-12 h-12 border border-brutal-border flex items-center justify-center flex-shrink-0">
+<span class="material-icons text-primary">location_on</span>
+</div>
+<div>
+<h4 class="font-bold uppercase tracking-tight mb-1">Location</h4>
+<p class="text-sm text-zinc-400">45 Bree Street, Cape Town City Centre<br/>Cape Town, 8001, South Africa</p>
+</div>
+</div>
+<div class="flex gap-4 items-start">
+<div class="w-12 h-12 border border-brutal-border flex items-center justify-center flex-shrink-0">
+<span class="material-icons text-primary">schedule</span>
+</div>
+<div>
+<h4 class="font-bold uppercase tracking-tight mb-1">Opening Hours</h4>
+<p class="text-sm text-zinc-400">Thursday - Saturday: 22:00 - 04:00<br/>Special Events: Check Calendar</p>
+</div>
+</div>
+<div class="flex gap-4 items-start">
+<div class="w-12 h-12 border border-brutal-border flex items-center justify-center flex-shrink-0">
+<span class="material-icons text-primary">dress_code</span>
+</div>
+<div>
+<h4 class="font-bold uppercase tracking-tight mb-1">Dress Code</h4>
+<p class="text-sm text-zinc-400">All Black / Industrial / Creative<br/>No sportswear, no flip-flops</p>
+</div>
+</div>
+<div class="flex gap-4 items-start">
+<div class="w-12 h-12 border border-brutal-border flex items-center justify-center flex-shrink-0">
+<span class="material-icons text-primary">18_up_rating</span>
+</div>
+<div>
+<h4 class="font-bold uppercase tracking-tight mb-1">Age Policy</h4>
+<p class="text-sm text-zinc-400">18+ for all events<br/>ID required at entry</p>
+</div>
+</div>
+</div>
+</div>
+<div class="border border-brutal-border bg-zinc-950 flex items-center justify-center min-h-[400px]">
+<!-- Map Placeholder -->
+<div class="text-center">
+<div class="w-24 h-24 mx-auto border-2 border-primary/30 rounded-full flex items-center justify-center mb-6">
+<div class="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center">
+<span class="material-icons text-3xl text-primary">my_location</span>
+</div>
+</div>
+<div class="text-2xl font-bold mb-2">33.9249° S, 18.4241° E</div>
+<div class="text-xs font-mono text-zinc-500 uppercase tracking-widest mb-6">Cape Town City Centre</div>
+<button class="px-8 py-3 border border-primary text-primary font-mono text-xs uppercase tracking-widest hover:bg-primary hover:text-black transition-all">
+                        Get Directions
+                    </button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- GALLERY SECTION -->
+<section class="py-24 border-t border-brutal-border" id="archive">
+<div class="flex flex-col lg:flex-row h-[800px]">
+<div class="w-full lg:w-1/4 border-r border-brutal-border p-8 flex flex-col justify-between">
+<div>
+<h4 class="text-4xl font-bold uppercase tracking-tighter leading-none mb-4">Visual<br/>Archive</h4>
+<p class="text-xs text-zinc-500 leading-relaxed font-mono">Capture the essence of the pulse. Moments frozen in monochrome frequencies.</p>
+</div>
+<div class="space-y-4">
+<div class="text-[10px] font-mono text-zinc-600">LOCATION DATA:</div>
+<div class="text-xs font-mono uppercase tracking-widest text-primary">33.9249° S, 18.4241° E</div>
+<div class="flex gap-2 mt-4">
+<button class="w-10 h-10 border border-brutal-border flex items-center justify-center hover:border-primary hover:text-primary transition-all">
+<span class="material-icons text-sm">chevron_left</span>
+</button>
+<button class="w-10 h-10 border border-brutal-border flex items-center justify-center hover:border-primary hover:text-primary transition-all">
+<span class="material-icons text-sm">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex-1 grid grid-cols-2 grid-rows-2">
+<div class="border-r border-b border-brutal-border overflow-hidden liquid-hover cursor-crosshair">
+<img class="w-full h-full object-cover" data-alt="Grainy close up of club speakers" src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800"/>
+</div>
+<div class="border-b border-brutal-border overflow-hidden liquid-hover cursor-crosshair">
+<img class="w-full h-full object-cover" data-alt="Abstract laser light patterns in smoke" src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800"/>
+</div>
+<div class="border-r border-brutal-border overflow-hidden liquid-hover cursor-crosshair">
+<img class="w-full h-full object-cover" data-alt="Crowd hands reaching up in black and white" src="https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?w=800"/>
+</div>
+<div class="overflow-hidden liquid-hover cursor-crosshair">
+<img class="w-full h-full object-cover" data-alt="Techno DJ silhouette behind the booth" src="https://images.unsplash.com/photo-1598387993441-a364f854c3e1?w=800"/>
+</div>
+</div>
+</div>
+</section>
+<!-- NEWSLETTER SECTION -->
+<section class="py-24 px-6 lg:px-12 bg-primary text-black">
+<div class="max-w-4xl mx-auto text-center">
+<span class="font-mono text-xs uppercase tracking-[0.5em] block mb-4 opacity-60">// Subscribe</span>
+<h2 class="text-5xl md:text-7xl font-bold uppercase tracking-tighter mb-6">Join The<br/>Underground_</h2>
+<p class="text-sm md:text-base mb-12 opacity-70 max-w-lg mx-auto">
+                Get exclusive access to ticket pre-sales, secret lineups, and behind-the-scenes content from Cape Town's premier techno venue.
+            </p>
+<form class="flex flex-col md:flex-row gap-4 max-w-xl mx-auto">
+<input class="flex-1 bg-black text-white px-6 py-4 font-mono text-sm outline-none placeholder:text-zinc-500 border-2 border-black focus:border-white" placeholder="ENTER_EMAIL_ADDRESS" type="email"/>
+<button class="bg-black text-white px-8 py-4 font-bold text-sm uppercase tracking-widest hover:bg-zinc-800 transition-colors flex items-center justify-center gap-2" type="submit">
+<span>Subscribe</span>
+<span class="material-icons text-sm">arrow_forward</span>
+</button>
+</form>
+<div class="flex justify-center gap-8 mt-8 text-[10px] font-mono uppercase tracking-widest opacity-60">
+<span>No Spam</span>
+<span>•</span>
+<span>Unsubscribe Anytime</span>
+<span>•</span>
+<span>Weekly Updates</span>
+</div>
+</div>
+</section>
+<!-- FOOTER -->
+<footer class="bg-black border-t border-brutal-border pt-24 pb-12 px-6 lg:px-12" id="contact">
+<div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-24">
+<div class="col-span-1 md:col-span-2">
+<div class="text-6xl font-bold tracking-tighter mb-8">
+                    M<span class="text-primary">O</span>D<span class="opacity-40">_</span>L<span class="text-primary">A</span>R
+                </div>
+<p class="text-zinc-500 max-w-sm font-mono text-xs uppercase leading-loose mb-8">
+                    High-end electronic music venue and cultural space. Established 2017. Cape Town, South Africa. No compromise audio environments.
+                </p>
+<div class="flex gap-4">
+<a class="w-10 h-10 border border-brutal-border flex items-center justify-center hover:border-primary hover:text-primary transition-all" href="#">
+<span class="material-icons text-sm">photo_camera</span>
+</a>
+<a class="w-10 h-10 border border-brutal-border flex items-center justify-center hover:border-primary hover:text-primary transition-all" href="#">
+<span class="material-icons text-sm">headphones</span>
+</a>
+<a class="w-10 h-10 border border-brutal-border flex items-center justify-center hover:border-primary hover:text-primary transition-all" href="#">
+<span class="material-icons text-sm">music_note</span>
+</a>
+</div>
+</div>
+<div>
+<h5 class="text-[10px] font-mono text-primary uppercase tracking-[0.4em] mb-6">Connect_</h5>
+<ul class="space-y-4 font-mono text-xs uppercase tracking-widest text-zinc-400">
+<li><a class="hover:text-white transition-colors flex items-center gap-2" href="#"><span class="material-icons text-[10px]">arrow_outward</span>Instagram</a></li>
+<li><a class="hover:text-white transition-colors flex items-center gap-2" href="#"><span class="material-icons text-[10px]">arrow_outward</span>Soundcloud</a></li>
+<li><a class="hover:text-white transition-colors flex items-center gap-2" href="#"><span class="material-icons text-[10px]">arrow_outward</span>Resident Advisor</a></li>
+<li><a class="hover:text-white transition-colors flex items-center gap-2" href="#"><span class="material-icons text-[10px]">arrow_outward</span>YouTube</a></li>
+</ul>
+</div>
+<div>
+<h5 class="text-[10px] font-mono text-primary uppercase tracking-[0.4em] mb-6">System_</h5>
+<ul class="space-y-4 font-mono text-xs uppercase tracking-widest text-zinc-400">
+<li><a class="hover:text-white transition-colors" href="#">Terms of Use</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Privacy Policy</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Door Policy</a></li>
+<li><a class="hover:text-white transition-colors" href="#">Accessibility</a></li>
+<li class="flex items-center gap-2 pt-2">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+<span>Server Status: 100%</span>
+</li>
+</ul>
+</div>
+</div>
+<div class="flex flex-col md:flex-row justify-between items-center border-t border-brutal-border pt-12 gap-6">
+<div class="text-[10px] font-mono text-zinc-600">© 2024 MODULAR_CPT. ALL RIGHTS RESERVED_</div>
+<div class="flex gap-4">
+<div class="w-8 h-8 border border-brutal-border flex items-center justify-center hover:border-primary transition-all">
+<span class="text-[8px] font-mono">TH</span>
+</div>
+<div class="w-8 h-8 border border-brutal-border flex items-center justify-center hover:border-primary transition-all">
+<span class="text-[8px] font-mono">FR</span>
+</div>
+<div class="w-8 h-8 border border-brutal-border flex items-center justify-center hover:border-primary transition-all">
+<span class="text-[8px] font-mono">SA</span>
+</div>
+<div class="w-8 h-8 border border-primary text-primary flex items-center justify-center">
+<span class="text-[8px] font-mono">SU</span>
+</div>
+</div>
+</div>
+</footer>
+<!-- MOD BOT -->
+<div class="fixed bottom-6 right-6 z-[60]">
+<button class="w-16 h-16 bg-primary text-black flex items-center justify-center rounded-none border border-black shadow-[4px_4px_0px_0px_rgba(255,255,255,0.1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all">
+<span class="material-icons text-3xl">chat</span>
+</button>
+<div class="absolute -top-12 right-0 bg-white text-black px-3 py-1 font-mono text-[10px] uppercase font-bold whitespace-nowrap">
+            Mod_Bot v1.0
+        </div>
+</div>
+<!-- MAP OVERLAY DECORATION -->
+<div class="hidden lg:block fixed left-6 top-1/2 -translate-y-1/2 z-40">
+<div class="vertical-text font-mono text-[10px] text-zinc-600 tracking-[1em] uppercase">
+            33.9249° S, 18.4241° E — RIOT_IN_CAPE_TOWN — THE_PULSE_LIVES
+        </div>
+</div>
+<!-- BACK TO TOP -->
+<button class="fixed bottom-6 left-6 z-[60] w-12 h-12 border border-brutal-border bg-black/80 flex items-center justify-center hover:border-primary hover:text-primary transition-all" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+<span class="material-icons">arrow_upward</span>
+</button>
+</body></html>
